@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": {authors},
+  "contact": {
+    "homepage": "${mod_url}",
+    "sources": "${mod_sources_url}"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/architectury_template/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.remurinthereal.architecturytemplate.fabric.ArchitecturyTemplateFabric"
+    ],
+    "client": [
+      "com.remurinthereal.architecturytemplate.fabric.client.ArchitecturyTemplateFabricClient"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
+}

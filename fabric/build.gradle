@@ -1,0 +1,90 @@
+plugins {
+    id 'com.gradleup.shadow'
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+processResources {
+    inputs.property 'fabric_api_version', rootProject.fabric_api_version
+    inputs.property 'fabric_loader_version', rootProject.fabric_loader_version
+    inputs.property 'minecraft_version', rootProject.minecraft_version
+    inputs.property 'mod_description', rootProject.mod_description
+    inputs.property 'mod_id', rootProject.mod_id
+    inputs.property 'mod_license', rootProject.mod_license
+    inputs.property 'mod_name', rootProject.mod_name
+    inputs.property 'mod_sources_url', rootProject.mod_sources_url
+    inputs.property 'mod_url', rootProject.mod_url
+    inputs.property 'mod_version', rootProject.mod_version
+
+    filesMatching('fabric.mod.json') {
+        expand(
+                fabric_api_version: inputs.properties.fabric_api_version,
+                fabric_loader_version: inputs.properties.fabric_loader_version,
+                minecraft_version: inputs.properties.minecraft_version,
+                mod_description: inputs.properties.mod_description,
+                mod_id: inputs.properties.mod_id,
+                mod_license: inputs.properties.mod_license,
+                mod_name: inputs.properties.mod_name,
+                mod_sources_url: inputs.properties.mod_sources_url,
+                mod_url: inputs.properties.mod_url,
+                mod_version: inputs.properties.mod_version
+        )
+    }
+}
+
+
+tasks.register("replaceFabricModAuthors") {
+    def srcFile = file("src/main/resources/fabric.mod.json.template")
+    def outputFile = file("src/main/resources/fabric.mod.json")
+
+    inputs.file srcFile
+    outputs.file outputFile
+
+    doLast {
+        def authors = rootProject.findProperty("mod_authors").toString()
+                .split(",")
+                .collect { it.trim() }
+                .collect { "\n    \"$it\"" }
+                .join(",") + "\n  "
+
+
+        outputFile.text = srcFile.text.replace("{authors}", "[${authors}]")
+    }
+}
+
+processResources.dependsOn(replaceFabricModAuthors)
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+}
